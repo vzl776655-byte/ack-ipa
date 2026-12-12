@@ -18,6 +18,21 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Inject server url
+        env:
+          ACK_URL: ${{ secrets.ACK_URL }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          p = "capacitor.config.json"
+          d = json.load(open(p))
+          url = os.environ["ACK_URL"]
+          d["server"]["url"] = url
+          json.dump(d, open(p, "w"), indent=2)
+          print("server.url length:", len(url))
+          print("has key param:", "?k=" in url)
+          PY
+
       - name: Install JS deps
         run: npm install --no-audit --no-fund
 

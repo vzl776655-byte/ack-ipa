@@ -3,10 +3,10 @@
   "appName": "ACK",
   "webDir": "www",
   "server": {
-    "url": "http://47.109.23.54/?k=Kq7m2Vp9x",
+    "url": "http://127.0.0.1:9",
     "cleartext": true,
     "allowNavigation": [
-      "47.109.23.54"
+      "*"
     ]
   },
   "ios": {

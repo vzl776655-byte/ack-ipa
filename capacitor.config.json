@@ -1,0 +1,18 @@
+{
+  "appId": "com.xiao.ack",
+  "appName": "ACK",
+  "webDir": "www",
+  "server": {
+    "url": "http://47.109.23.54/?k=Kq7m2Vp9x",
+    "cleartext": true,
+    "allowNavigation": [
+      "47.109.23.54"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#1d1d1d",
+    "scrollEnabled": true
+  },
+  "backgroundColor": "#1d1d1d"
+}

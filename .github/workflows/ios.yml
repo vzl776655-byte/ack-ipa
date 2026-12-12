@@ -1,0 +1,70 @@
+name: Build ACK ipa
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install JS deps
+        run: npm install --no-audit --no-fund
+
+      - name: Add iOS platform
+        run: npx cap add ios
+
+      - name: CocoaPods install
+        run: |
+          cd ios/App
+          pod install --repo-update || pod install
+
+      - name: Patch iOS project
+        run: python3 tools/patch_ios.py
+
+      - name: Show patch result
+        run: |
+          echo "--- AppDelegate ---"
+          sed -n '1,60p' ios/App/App/AppDelegate.swift
+          echo "--- ATS ---"
+          /usr/libexec/PlistBuddy -c "Print :NSAppTransportSecurity" ios/App/App/Info.plist || true
+
+      - name: Build unsigned archive
+        run: |
+          set -o pipefail
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/App.xcarchive \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive | tail -n 80
+
+      - name: Package IPA
+        run: |
+          mkdir -p out/Payload
+          cp -R ios/App/build/App.xcarchive/Products/Applications/App.app out/Payload/
+          cd out
+          zip -qry ACK.ipa Payload
+          ls -lh ACK.ipa
+
+      - name: Upload ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: ACK-ipa
+          path: out/ACK.ipa
+          retention-days: 30

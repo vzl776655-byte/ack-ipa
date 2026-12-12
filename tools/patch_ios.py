@@ -55,6 +55,13 @@ if cands:
         hook = (
             '\n'
             '        // ACK: 原生启动音效，规避网页的自动播放限制\n'
+            '        // 设为 playback 分类，静音拨片打开时依然出声\n'
+            '        do {\n'
+            '            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])\n'
+            '            try AVAudioSession.sharedInstance().setActive(true)\n'
+            '        } catch {\n'
+            '            NSLog("ACK audio session failed: \\(error)")\n'
+            '        }\n'
             '        if let bp = Bundle.main.path(forResource: "boot", ofType: "wav", inDirectory: "public") {\n'
             '            do {\n'
             '                let ap = try AVAudioPlayer(contentsOf: URL(fileURLWithPath: bp))\n'
